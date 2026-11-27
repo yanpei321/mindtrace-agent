@@ -1,0 +1,2 @@
+{"ts": "2026-11-27 19:21:07", "stage": "RECEIVED", "message": "收到任务，模式=严格核对", "detail": {}}
+{"ts": "2026-11-27 19:21:07", "stage": "INVALID_INPUT", "message": "输入校验未通过：步骤中未出现未知数 x，疑似非本题作答", "detail": {}}

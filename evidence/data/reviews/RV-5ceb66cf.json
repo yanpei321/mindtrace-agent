@@ -1,0 +1,23 @@
+{
+  "task_id": "20261127-192108-f74e53",
+  "created_at": "2026-11-27 19:21:08",
+  "student": "匿名学生M",
+  "problem_id": "P5",
+  "problem_title": "解方程 x^2 - 3x - 4 = 0",
+  "diagnosis_code": "ROOT_SET_MISMATCH",
+  "diagnosis_label": "个别根计算错误",
+  "claim_delta": 25,
+  "computed_delta": 25.0,
+  "claim_roots": [
+    4,
+    1
+  ],
+  "computed_roots": [
+    -1.0,
+    4.0
+  ],
+  "reason": "过程核对未通过",
+  "strict": true,
+  "review_id": "RV-5ceb66cf",
+  "status": "pending"
+}

@@ -1,0 +1,23 @@
+{
+  "task_id": "20261127-192107-1a8856",
+  "created_at": "2026-11-27 19:21:07",
+  "student": "匿名学生D",
+  "problem_id": "P2",
+  "problem_title": "解方程 2x^2 - 7x + 3 = 0",
+  "diagnosis_code": "DISCRIMINANT_ERROR",
+  "diagnosis_label": "判别式计算错误",
+  "claim_delta": 73,
+  "computed_delta": 25.0,
+  "claim_roots": [
+    3,
+    0.5
+  ],
+  "computed_roots": [
+    0.5,
+    3.0
+  ],
+  "reason": "过程与答案矛盾",
+  "strict": true,
+  "review_id": "RV-98e278a2",
+  "status": "pending"
+}

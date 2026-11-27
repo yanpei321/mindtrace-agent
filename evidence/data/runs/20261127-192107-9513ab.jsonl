@@ -1,0 +1,8 @@
+{"ts": "2026-11-27 19:21:07", "stage": "RECEIVED", "message": "收到任务，模式=仅核对答案", "detail": {}}
+{"ts": "2026-11-27 19:21:07", "stage": "VALIDATED", "message": "校验通过：解方程 2x^2 - 7x + 3 = 0", "detail": {"chars": 76}}
+{"ts": "2026-11-27 19:21:07", "stage": "PLANNED", "message": "生成执行计划：extract_claims → solve_quadratic → verify_steps", "detail": {"provider": "offline-policy"}}
+{"ts": "2026-11-27 19:21:07", "stage": "TOOL_CALLED", "message": "调用 extract_claims 成功", "detail": {"ms": 0}}
+{"ts": "2026-11-27 19:21:07", "stage": "TOOL_CALLED", "message": "调用 solve_quadratic 成功", "detail": {"ms": 0}}
+{"ts": "2026-11-27 19:21:07", "stage": "VERIFIED", "message": "核对完成：通过", "detail": {"failed": [], "ignored": ["discriminant"]}}
+{"ts": "2026-11-27 19:21:07", "stage": "DIAGNOSED", "message": "诊断结果：作答正确，过程完整", "detail": {"code": "ANSWER_CORRECT", "needs_review": false}}
+{"ts": "2026-11-27 19:21:07", "stage": "COMPLETED", "message": "无需复核，任务完成", "detail": {}}

@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MindTrace-Agent · 初中数学错因诊断智能体</title>
+<style>
+  :root{
+    --bg:#f5f6fa; --panel:#ffffff; --ink:#1b2030; --sub:#5b6478; --line:#e4e7ef;
+    --brand:#2f5bd7; --brand-soft:#eaf0ff; --ok:#0f8a5f; --ok-soft:#e6f6ef;
+    --warn:#b26a00; --warn-soft:#fff4e2; --bad:#c0392b; --bad-soft:#fdecea;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Microsoft YaHei","PingFang SC","Segoe UI",system-ui,sans-serif;font-size:14px;line-height:1.6}
+  header{background:linear-gradient(100deg,#1e2d6b,#2f5bd7 60%,#3f86c9);color:#fff;padding:18px 28px;
+    display:flex;align-items:center;justify-content:space-between;gap:16px}
+  header h1{margin:0;font-size:19px;letter-spacing:.5px}
+  header .sub{font-size:12px;opacity:.82;margin-top:2px}
+  .pill{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);
+    padding:5px 12px;border-radius:999px;font-size:12px;white-space:nowrap}
+  main{max-width:1360px;margin:20px auto 48px;padding:0 20px;display:grid;grid-template-columns:400px 1fr;gap:18px;align-items:start}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgba(20,30,60,.05)}
+  .card h2{font-size:14px;margin:0;padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+  .card .body{padding:16px 18px}
+  label{display:block;font-size:12px;color:var(--sub);margin:0 0 6px}
+  select,textarea,input[type=text]{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 10px;
+    font-family:inherit;font-size:13px;color:var(--ink);background:#fbfcfe;outline:none}
+  select:focus,textarea:focus,input:focus{border-color:var(--brand);background:#fff}
+  textarea{resize:vertical;min-height:190px;line-height:1.75}
+  .row{display:flex;gap:10px}
+  .row>*{flex:1}
+  .field{margin-bottom:14px}
+  .switch{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--sub);margin:4px 0 16px}
+  .switch input{width:16px;height:16px;accent-color:var(--brand)}
+  button{border:1px solid transparent;border-radius:8px;padding:10px 16px;font-size:13px;cursor:pointer;
+    font-family:inherit;background:var(--brand);color:#fff;font-weight:600}
+  button:hover{filter:brightness(1.06)}
+  button.ghost{background:#fff;color:var(--sub);border-color:var(--line);font-weight:500}
+  button.mini{padding:5px 10px;font-size:12px;border-radius:6px}
+  button.ok{background:var(--ok)}
+  button.bad{background:#fff;color:var(--bad);border-color:#f0c4bf}
+  .hintline{font-size:11px;color:var(--sub);margin-top:8px}
+  .empty{color:var(--sub);font-size:13px;padding:26px 4px;text-align:center}
+  .result-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+  .badge{font-size:12px;padding:4px 10px;border-radius:999px;background:var(--brand-soft);color:var(--brand);font-weight:600}
+  .badge.ok{background:var(--ok-soft);color:var(--ok)}
+  .badge.warn{background:var(--warn-soft);color:var(--warn)}
+  .badge.bad{background:var(--bad-soft);color:var(--bad)}
+  .diag{border-left:4px solid var(--brand);background:#f8faff;border-radius:8px;padding:14px 16px;margin-bottom:16px}
+  .diag h3{margin:0 0 6px;font-size:16px}
+  .diag p{margin:0;color:var(--sub);font-size:13px}
+  .kv{display:grid;grid-template-columns:120px 1fr;gap:6px 12px;font-size:13px}
+  .kv .k{color:var(--sub)}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--sub);font-weight:600;background:#fafbfe}
+  .mono{font-family:Consolas,"Courier New",monospace;font-size:12px}
+  .timeline{list-style:none;margin:0;padding:0}
+  .timeline li{position:relative;padding:0 0 14px 22px;border-left:2px solid var(--line);margin-left:6px}
+  .timeline li:last-child{border-left-color:transparent;padding-bottom:0}
+  .timeline li::before{content:"";position:absolute;left:-6px;top:4px;width:10px;height:10px;border-radius:50%;
+    background:#fff;border:2px solid var(--brand)}
+  .timeline .st{font-weight:700;font-size:12px;color:var(--brand);margin-right:8px}
+  .timeline .tm{font-size:11px;color:var(--sub);margin-right:8px}
+  .timeline .msg{font-size:12.5px}
+  details{margin-top:6px}
+  summary{cursor:pointer;font-size:12px;color:var(--sub)}
+  pre{background:#f7f8fc;border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto;
+    font-family:Consolas,monospace;font-size:11.5px;line-height:1.55;margin:8px 0 0;max-height:260px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .sec-title{font-size:13px;font-weight:700;margin:18px 0 8px;padding-left:9px;border-left:3px solid var(--brand)}
+  .cite{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px;background:#fbfcfe}
+  .cite .src{font-size:11px;color:var(--sub);margin-top:4px}
+  .review-item{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;background:#fbfcfe}
+  .review-item .top{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:6px}
+  .review-item .meta{font-size:11.5px;color:var(--sub)}
+  .actions{display:flex;gap:8px;margin-top:10px}
+  footer{text-align:center;color:var(--sub);font-size:11.5px;padding:10px 0 24px}
+  @media(max-width:1040px){main{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>MindTrace-Agent · 初中数学错因诊断智能体</h1>
+    <div class="sub">证据可追溯 · 诊断有依据 · 教师可复核</div>
+  </div>
+  <div class="pill" id="runState">待运行</div>
+</header>
+
+<main>
+  <!-- 左：提交区 -->
+  <section class="card">
+    <h2>学生作答提交 <span class="badge" id="taskBadge" style="display:none"></span></h2>
+    <div class="body">
+      <div class="field">
+        <label>学生标识（仅匿名编号，禁止真实姓名）</label>
+        <input type="text" id="student" value="匿名学生A" maxlength="24" />
+      </div>
+      <div class="field">
+        <label>选择题目</label>
+        <select id="problem"></select>
+      </div>
+      <div class="field">
+        <label>解题步骤（按 ① ② ③ ④ 分行）</label>
+        <textarea id="steps"></textarea>
+      </div>
+      <div class="switch">
+        <input type="checkbox" id="strict" checked />
+        <label for="strict" style="margin:0">严格核对：同时校验判别式与最终根（关闭后仅核对答案）</label>
+      </div>
+      <div class="row">
+        <button id="runBtn">开始诊断</button>
+        <button class="ghost" id="loadBtn" style="flex:0 0 110px">载入示例</button>
+      </div>
+      <div class="hintline">工具真实执行：extract_claims / solve_quadratic / verify_steps / kb_search</div>
+    </div>
+  </section>
+
+  <!-- 右：结果区 -->
+  <section class="card">
+    <h2>诊断结果与执行证据</h2>
+    <div class="body" id="result">
+      <div class="empty">提交作答后，这里显示 Agent 执行轨迹、工具返回与诊断依据。</div>
+    </div>
+  </section>
+</main>
+
+<main style="grid-template-columns:1fr;margin-top:0">
+  <section class="card">
+    <h2>教师复核队列 <span class="badge" id="reviewCount">0</span></h2>
+    <div class="body" id="reviews"><div class="empty">暂无待复核任务。</div></div>
+  </section>
+</main>
+<footer>MindTrace-Agent 课程设计演示 · 仅本地运行 · 所有判定来自程序计算，模型只负责解释</footer>
+
+<script>
+const $ = (s) => document.querySelector(s);
+let PROBLEMS = [];
+
+async function boot(){
+  const res = await fetch('/api/problems');
+  const data = await res.json();
+  PROBLEMS = data.items || [];
+  $('#problem').innerHTML = PROBLEMS.map(p => `<option value="${p.id}">${p.id} · ${p.title}</option>`).join('');
+  fillExample();
+  loadReviews();
+  // 演示深链：?demo=P2 自动载入并执行一次诊断，便于复现与截图
+  const demo = new URLSearchParams(location.search).get('demo');
+  if (demo && PROBLEMS.some(p => p.id === demo)){
+    $('#problem').value = demo;
+    fillExample();
+    setTimeout(() => $('#runBtn').click(), 120);
+  }
+}
+function fillExample(){
+  const p = PROBLEMS.find(x => x.id === $('#problem').value);
+  if (p) $('#steps').value = p.steps;
+}
+$('#problem').addEventListener('change', fillExample);
+$('#loadBtn').addEventListener('click', fillExample);
+
+const STAGE_LABEL = {
+  RECEIVED:'接收', VALIDATED:'校验通过', PLANNED:'规划', TOOL_CALLED:'工具调用',
+  TOOL_FAILED:'工具异常', VERIFIED:'交叉核对', DIAGNOSED:'诊断', CITED:'知识引用',
+  MODEL_FALLBACK:'模型降级', KB_WARNING:'知识告警', REVIEW_PENDING:'待复核',
+  REVIEW_DECIDED:'复核完成', COMPLETED:'完成', FAILED:'失败',
+  INVALID_INPUT:'输入无效'
+};
+
+$('#runBtn').addEventListener('click', async () => {
+  const btn = $('#runBtn');
+  btn.disabled = true; btn.textContent = '诊断中…';
+  $('#runState').textContent = '执行中';
+  try{
+    const res = await fetch('/api/run', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        student: $('#student').value,
+        problem_id: $('#problem').value,
+        steps: $('#steps').value,
+        strict: $('#strict').checked
+      })
+    });
+    const data = await res.json();
+    render(data);
+    $('#runState').textContent = data.status;
+    loadReviews();
+  }catch(err){
+    $('#result').innerHTML = `<div class="empty">请求失败：${err}</div>`;
+  }finally{
+    btn.disabled = false; btn.textContent = '开始诊断';
+  }
+});
+
+function statusBadge(status){
+  const map = {COMPLETED:['ok','已完成'], REVIEW_PENDING:['warn','待教师复核'],
+    FAILED:['bad','执行失败'], INVALID_INPUT:['bad','输入无效']};
+  const [cls, text] = map[status] || ['',''];
+  return `<span class="badge ${cls}">${text} · ${status}</span>`;
+}
+
+function render(d){
+  if (!d || !d.task_id) return;
+  let html = '';
+  html += `<div class="result-head">${statusBadge(d.status)}
+    <span class="badge">task ${d.task_id}</span>
+    <span class="badge">${d.strict ? '严格核对' : '仅核对答案'}</span>
+    <span class="badge">${(d.model && d.model.provider) || '-'}</span>
+    <span class="mono" style="color:#5b6478">${d.elapsed_ms || 0} ms</span></div>`;
+
+  if (d.error){
+    html += `<div class="diag" style="border-color:#c0392b;background:#fdecea">
+      <h3>${d.status === 'INVALID_INPUT' ? '输入未通过校验' : '执行失败，未生成诊断'}</h3>
+      <p class="mono">${d.error.code} · ${d.error.message}</p>
+      <p style="margin-top:8px">系统按设计终止流程，不对该作答给出任何结论。</p></div>`;
+  }
+
+  if (d.diagnosis){
+    const dg = d.diagnosis;
+    const tone = dg.code === 'ANSWER_CORRECT' ? 'ok' : (dg.needs_review ? 'warn' : 'bad');
+    html += `<div class="diag" style="border-color:${tone==='ok'?'#0f8a5f':(tone==='warn'?'#b26a00':'#c0392b')}">
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:6px">
+        <h3 style="margin:0">${dg.label}</h3>
+        <span class="badge ${tone}">${dg.code}</span>
+        <span class="badge">置信度 ${dg.confidence}</span>
+        ${dg.needs_review ? '<span class="badge warn">需教师复核</span>' : ''}
+      </div>
+      <p>${dg.cause}</p>
+      <p style="margin-top:6px"><b>建议：</b>${d.feedback ? d.feedback.hint : ''}</p>
+      ${dg.suspected_shortcut ? '<p style="margin-top:6px"><b>异常提示：</b>最终答案正确但判别式过程不符，疑似跳步或直接抄写答案，已转人工确认。</p>' : ''}
+    </div>`;
+  }
+
+  if (d.evidence && d.solution){
+    html += `<div class="sec-title">证据核对（程序计算，非模型判断）</div>
+      <table><thead><tr><th>核查项</th><th>学生断言</th><th>工具计算</th><th>结论</th></tr></thead><tbody>`;
+    (d.checks.checks || []).forEach(c => {
+      const name = {discriminant:'判别式 Δ', roots:'最终根', no_real_root:'无实根结论'}[c.item] || c.item;
+      const state = !c.enforced ? '<span class="badge">未启用</span>'
+        : (c.ok ? '<span class="badge ok">一致</span>' : '<span class="badge bad">不一致</span>');
+      html += `<tr><td>${name}</td>
+        <td class="mono">${JSON.stringify(c.claimed)}</td>
+        <td class="mono">${JSON.stringify(c.computed)}</td>
+        <td>${state}</td></tr>`;
+    });
+    html += `</tbody></table>`;
+  }
+
+  if (d.tool_calls && d.tool_calls.length){
+    html += `<div class="sec-title">工具调用记录（含真实返回）</div>`;
+    d.tool_calls.forEach((t, i) => {
+      html += `<details><summary>${t.ok ? '✔' : '✘'} ${i+1}. ${t.name} · ${t.ms} ms ${t.ok ? '' : '· ' + t.error.code}</summary>
+        <pre>args: ${JSON.stringify(t.args, null, 2)}\n${t.ok ? 'output: ' + JSON.stringify(t.output, null, 2) : 'error: ' + JSON.stringify(t.error, null, 2)}</pre></details>`;
+    });
+  }
+
+  if (d.citations && d.citations.length){
+    html += `<div class="sec-title">知识引用（可追溯）</div>`;
+    d.citations.forEach(c => {
+      html += `<div class="cite"><b>${c.id} · ${c.topic}</b><div>${c.content}</div>
+        <div class="src">来源：${c.source} · 匹配度 ${c.score}</div></div>`;
+    });
+  }
+
+  html += `<div class="sec-title">Agent 执行轨迹</div><ul class="timeline">`;
+  (d.trace || []).forEach(t => {
+    html += `<li><span class="st">${STAGE_LABEL[t.stage] || t.stage}</span><span class="tm">${t.time}</span>
+      <span class="msg">${t.message}</span></li>`;
+  });
+  html += `</ul>`;
+
+  if (d.review && d.review.required){
+    html += `<div class="hintline">复核单号：<span class="mono">${d.review.review_id}</span> · 已写入 data/reviews/ 目录</div>`;
+  }
+  $('#result').innerHTML = html;
+  $('#taskBadge').style.display = 'inline-block';
+  $('#taskBadge').textContent = d.status;
+}
+
+async function loadReviews(){
+  const res = await fetch('/api/reviews');
+  const data = await res.json();
+  const items = data.items || [];
+  const pending = items.filter(x => x.status === 'pending');
+  $('#reviewCount').textContent = pending.length + ' 待复核';
+  if (!items.length){
+    $('#reviews').innerHTML = '<div class="empty">暂无待复核任务。</div>';
+    return;
+  }
+  $('#reviews').innerHTML = items.slice(0, 6).map(item => `
+    <div class="review-item">
+      <div class="top">
+        <b>${item.problem_title}</b>
+        <span class="badge ${item.status === 'pending' ? 'warn' : (item.status === 'approved' ? 'ok' : 'bad')}">
+          ${item.status === 'pending' ? '待复核' : (item.status === 'approved' ? '已通过' : '已驳回')}
+        </span>
+      </div>
+      <div class="meta">${item.review_id} · ${item.student} · ${item.created_at} · 原因：${item.reason}</div>
+      <div class="meta mono" style="margin-top:4px">学生 Δ=${JSON.stringify(item.claim_delta)} / 应为 ${item.computed_delta}；
+        学生根=${JSON.stringify(item.claim_roots)} / 应为 ${JSON.stringify(item.computed_roots)}</div>
+      ${item.status === 'pending' ? `
+      <div class="actions">
+        <button class="mini ok" onclick="decide('${item.review_id}','approve')">通过</button>
+        <button class="mini bad" onclick="decide('${item.review_id}','reject')">驳回</button>
+      </div>` : `<div class="meta" style="margin-top:6px">复核人：${item.reviewer || '-'} · ${item.reviewed_at || ''}</div>`}
+    </div>`).join('');
+}
+
+async function decide(id, action){
+  await fetch('/api/reviews/decide', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({review_id:id, action, teacher:'张老师', comment:''})
+  });
+  loadReviews();
+}
+
+boot();
+</script>
+</body>
+</html>

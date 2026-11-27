@@ -1,0 +1,10 @@
+{"ts": "2026-11-27 19:21:08", "stage": "RECEIVED", "message": "收到任务，模式=严格核对", "detail": {}}
+{"ts": "2026-11-27 19:21:08", "stage": "VALIDATED", "message": "校验通过：解方程 x^2 - 2x - 3 = 0", "detail": {"chars": 87}}
+{"ts": "2026-11-27 19:21:08", "stage": "PLANNED", "message": "生成执行计划：extract_claims → solve_quadratic → verify_steps → kb_search", "detail": {"provider": "offline-policy"}}
+{"ts": "2026-11-27 19:21:08", "stage": "TOOL_CALLED", "message": "调用 extract_claims 成功", "detail": {"ms": 0}}
+{"ts": "2026-11-27 19:21:08", "stage": "TOOL_CALLED", "message": "调用 solve_quadratic 成功", "detail": {"ms": 0}}
+{"ts": "2026-11-27 19:21:08", "stage": "VERIFIED", "message": "核对发现异常：roots", "detail": {"failed": ["roots"], "ignored": []}}
+{"ts": "2026-11-27 19:21:08", "stage": "DIAGNOSED", "message": "诊断结果：求根公式符号/分母误用", "detail": {"code": "SIGN_OR_FORMULA_ERROR", "needs_review": true}}
+{"ts": "2026-11-27 19:21:08", "stage": "TOOL_CALLED", "message": "调用 kb_search 成功", "detail": {"ms": 2}}
+{"ts": "2026-11-27 19:21:08", "stage": "CITED", "message": "命中 2 条知识条目：KB-21-03", "detail": {}}
+{"ts": "2026-11-27 19:21:08", "stage": "REVIEW_PENDING", "message": "已进入教师复核队列：RV-f8c2d624", "detail": {"reason": "过程核对未通过"}}

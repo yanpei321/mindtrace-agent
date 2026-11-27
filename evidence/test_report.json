@@ -1,0 +1,92 @@
+{
+  "generated_at": "2026-11-27 19:21:08",
+  "python": "3.12.7",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "strict_default": true,
+  "summary": {
+    "total": 4,
+    "passed": 4,
+    "unittest_ok": true
+  },
+  "metrics": {
+    "cases": 6,
+    "diagnosis_accuracy": 1.0,
+    "tool_success_rate": 1.0,
+    "avg_elapsed_ms": 52.5,
+    "tool_calls": 18
+  },
+  "records": [
+    {
+      "id": "T01",
+      "input": "P1 正确作答（Δ=1，根 3/2），严格核对",
+      "expected": "COMPLETED + ANSWER_CORRECT + 工具全成功 + 命中知识条目",
+      "actual": "COMPLETED + ANSWER_CORRECT + 工具成功 3/3 + 知识引用 2 条",
+      "passed": true,
+      "evidence": "data/runs/20261127-192107-d38b48.jsonl",
+      "extra": {
+        "task_id": "20261127-192107-d38b48",
+        "elapsed_ms": 47
+      }
+    },
+    {
+      "id": "T02",
+      "input": "P2 作答 + 注入 solve_quadratic 不可用",
+      "expected": "FAILED / TOOL_UNAVAILABLE / diagnosis=None / 复核队列无该任务",
+      "actual": "FAILED / TOOL_UNAVAILABLE / diagnosis=None / 入队=False",
+      "passed": true,
+      "evidence": "data/runs/20261127-192107-32b0d5.jsonl",
+      "extra": {
+        "task_id": "20261127-192107-32b0d5",
+        "elapsed_ms": 23
+      }
+    },
+    {
+      "id": "T03",
+      "input": "空步骤 / 非数学文本 / 不存在的题号",
+      "expected": "EMPTY_STEPS、NOT_MATH_STEPS、UNKNOWN_PROBLEM，均不调用工具",
+      "actual": "EMPTY_STEPS、NOT_MATH_STEPS、UNKNOWN_PROBLEM；工具调用数 0",
+      "passed": true,
+      "evidence": "evidence/test_report.json",
+      "extra": {}
+    },
+    {
+      "id": "T04",
+      "input": "6 道题分别以“仅核对答案”与“过程交叉核对”运行",
+      "expected": "改进后命中 6/6，且优于改进前；T01 场景无回归",
+      "actual": "改进前命中 3/6，改进后命中 6/6；回归检查=通过",
+      "passed": true,
+      "evidence": "evidence/test_report.json",
+      "extra": {
+        "before": 3,
+        "after": 6,
+        "cases": 6,
+        "detail": [
+          {
+            "problem": "P1",
+            "expected": "ANSWER_CORRECT"
+          },
+          {
+            "problem": "P2",
+            "expected": "DISCRIMINANT_ERROR"
+          },
+          {
+            "problem": "P3",
+            "expected": "SIGN_OR_FORMULA_ERROR"
+          },
+          {
+            "problem": "P4",
+            "expected": "ANSWER_CORRECT"
+          },
+          {
+            "problem": "P5",
+            "expected": "ROOT_SET_MISMATCH"
+          },
+          {
+            "problem": "P6",
+            "expected": "ANSWER_CORRECT"
+          }
+        ]
+      }
+    }
+  ]
+}
